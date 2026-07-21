@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Øresund Bridge - Dual Webcam Monitor</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+    .feed-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+      max-width: 1100px;
+      align-items: center;
+    }
+    .cam-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #1e1e1e;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      width: 100%;
+    }
+    .cam-card img {
+      width: 100%;
+      height: auto;
+      max-height: 50vh;
+      object-fit: contain;
+      border-radius: 6px;
+      background-color: #000;
+    }
+    .cam-info {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Øresund Bridge Monitor</h1>
+
+  <div class="feed-container">
+    <!-- Pylon West -->
+    <div class="cam-card">
+      <img id="cam-west" referrerpolicy="no-referrer" src="https://www.oresundsbron.com/cams/pylonwest" alt="Pylon West">
+      <div class="cam-info">
+        <span>Pylon West</span>
+        <span>Updated: <span id="time-west">--</span></span>
+      </div>
+    </div>
+
+    <!-- Pylon East -->
+    <div class="cam-card">
+      <img id="cam-east" referrerpolicy="no-referrer" src="https://www.oresundsbron.com/cams/pyloneast" alt="Pylon East">
+      <div class="cam-info">
+        <span>Pylon East</span>
+        <span>Updated: <span id="time-east">--</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function refreshCameras() {
+      const timestamp = new Date().getTime();
+      const timeString = new Date().toLocaleTimeString();
+
+      // 1. West Camera
+      const westImg = document.getElementById('cam-west');
+      westImg.src = `https://www.oresundsbron.com/cams/pylonwest?t=${timestamp}`;
+      document.getElementById('time-west').textContent = timeString;
+
+      // 2. East Camera (breaks if we use ?t=)
+      // use background fetch to force to bypass cache
+      fetch('https://www.oresundsbron.com/cams/pyloneast', {
+        mode: 'no-cors',              // Bypasses CORS restrictions
+        cache: 'reload',              // Forces a fresh network request
+        referrerPolicy: 'no-referrer' // Prevents server hotlink blocks
+      }).then(() => {
+        const eastImg = document.getElementById('cam-east');
+        eastImg.src = `https://www.oresundsbron.com/cams/pyloneast#${timestamp}`;
+        document.getElementById('time-east').textContent = timeString;
+      }).catch(err => console.error('East cam fetch error:', err));
+    }
+
+    // Refresh every 5000 ms (5 seconds)
+    setInterval(refreshCameras, 5000);
+    refreshCameras();
+  </script>
+
+</body>
+</html>
