@@ -57,6 +57,20 @@
       font-size: 0.85rem;
       opacity: 0.75;
     }
+    footer {
+      margin-top: 24px;   
+      font-size: 0.8rem;  
+      opacity: 0.6; 
+    }
+    footer a {
+      color: #e0e0e0;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+    }
+    footer a:hover {   
+      opacity: 1;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -82,6 +96,12 @@
       </div>
     </div>
   </div>
+
+  <footer>
+    <a href="https://github.com/mat-ocl/bridge-monitor" target="_blank" rel="noopener noreferrer">
+      View source on GitHub ↗
+    </a>
+  </footer>
 
   <script>
     function refreshCameras() {
